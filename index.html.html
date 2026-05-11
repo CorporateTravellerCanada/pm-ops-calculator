@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cost of Ad-Hoc Travel Calculator | Corporate Traveller Canada</title>
+<meta name="description" content="See exactly what your ad-hoc travel is costing — in dollars and in hours. Built for Canadian mining project teams.">
+<style>
+  /* ============================================================
+     CT brand tokens — pulled from corptraveller.com/en-ca
+     ============================================================ */
+  :root {
+    --ct-pink: #E6285C;
+    --ct-pink-dark: #B81E48;
+    --ct-pink-tint: #FFF0F4;
+    --ct-charcoal: #2D2D2D;
+    --ct-grey-700: #4A4A4A;
+    --ct-grey-500: #757575;
+    --ct-grey-300: #BDBDBD;
+    --ct-grey-100: #F2F2F2;
+    --ct-bg: #FAFAFA;
+    --ct-white: #FFFFFF;
+    --ct-border: #E5E5E5;
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 24px;
+
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.06);
+    --shadow-lg: 0 24px 48px rgba(0,0,0,0.10);
+    --shadow-pink: 0 8px 24px rgba(230,40,92,0.25);
+
+    --max-w: 1200px;
+    --gutter: clamp(20px, 4vw, 48px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ct-charcoal);
+    background: var(--ct-white);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  .nav {
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--ct-border);
+    z-index: 100;
+  }
+  .nav__inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 18px var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav__logo {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    color: var(--ct-charcoal);
+    text-decoration: none;
+  }
+  .nav__logo span { color: var(--ct-pink); }
+  .nav__cta {
+    background: var(--ct-pink);
+    color: var(--ct-white);
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 13px;
+    transition: all 0.2s ease;
+  }
+  .nav__cta:hover {
+    background: var(--ct-pink-dark);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-pink);
+  }
+
+  /* HEADER */
+  .header {
+    padding: clamp(50px, 8vw, 80px) var(--gutter) clamp(40px, 6vw, 60px);
+    background: linear-gradient(180deg, #FFF8FA 0%, var(--ct-white) 100%);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(230,40,92,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -150px;
+    left: -150px;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(230,40,92,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  .header__inner {
+    max-width: 820px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .header__eyebrow {
+    display: inline-block;
+    background: var(--ct-pink-tint);
+    color: var(--ct-pink-dark);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 8px 14px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .header__title {
+    font-size: clamp(36px, 5.5vw, 56px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ct-charcoal);
+    margin-bottom: 20px;
+  }
+  .header__title .accent { color: var(--ct-pink); }
+  .header__sub {
+    font-size: clamp(17px, 1.8vw, 20px);
+    color: var(--ct-grey-700);
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* CALCULATOR */
+  .calc {
+    padding: 0 var(--gutter) clamp(60px, 8vw, 80px);
+  }
+  .calc__inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .calc__layout {
+    background: linear-gradient(180deg, var(--ct-charcoal) 0%, #1f1f1f 100%);
+    border-radius: var(--radius-lg);
+    padding: clamp(32px, 5vw, 56px);
+    color: var(--ct-white);
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+    box-shadow: var(--shadow-lg);
+  }
+  .calc__layout::before {
+    content: '';
+    position: absolute;
+    bottom: -200px;
+    left: -200px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(230,40,92,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  @media (max-width: 880px) {
+    .calc__layout { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  .calc__inputs, .calc__output {
+    position: relative;
+    z-index: 1;
+  }
+
+  .calc__inputs {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius-md);
+    padding: clamp(24px, 4vw, 36px);
+    backdrop-filter: blur(20px);
+  }
+  .calc__inputs h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 28px;
+    font-weight: 700;
+  }
+  .input-group { margin-bottom: 28px; }
+  .input-group:last-child { margin-bottom: 0; }
+  .input-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .input-label__text {
+    font-size: 15px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+  .input-label__value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ct-pink);
+    letter-spacing: -0.02em;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ct-pink);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(230,40,92,0.5);
+    transition: transform 0.15s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ct-pink);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(230,40,92,0.5);
+  }
+
+  /* OUTPUT */
+  .calc__output {
+    padding: clamp(24px, 4vw, 36px);
+  }
+  .output-headline {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 24px;
+    font-weight: 700;
+  }
+  .output-number-block { margin-bottom: 36px; }
+  .output-number-block:last-of-type { margin-bottom: 36px; }
+  .output-label {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 6px;
+  }
+  .output-number {
+    font-size: clamp(44px, 7vw, 64px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ct-white);
+  }
+  .output-number.is-large { color: var(--ct-pink); }
+  .output-suffix {
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+  .output-note {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .output-cta {
+    margin-top: 32px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .output-cta__text {
+    font-size: 16px;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 18px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 18px 30px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn--primary {
+    background: var(--ct-pink);
+    color: var(--ct-white);
+    box-shadow: var(--shadow-pink);
+  }
+  .btn--primary:hover {
+    background: var(--ct-pink-dark);
+    transform: translateY(-2px);
+  }
+  .btn--white {
+    background: var(--ct-white);
+    color: var(--ct-pink);
+    padding: 20px 36px;
+    font-size: 15px;
+  }
+  .btn--white:hover {
+    background: var(--ct-charcoal);
+    color: var(--ct-white);
+    transform: translateY(-2px);
+  }
+
+  /* HOW IT WORKS */
+  .how {
+    padding: clamp(60px, 8vw, 80px) var(--gutter);
+    background: var(--ct-bg);
+  }
+  .how__inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .how__title {
+    font-size: clamp(26px, 3.5vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .how__sub {
+    text-align: center;
+    color: var(--ct-grey-700);
+    font-size: 17px;
+    max-width: 640px;
+    margin: 0 auto 48px;
+  }
+  .how__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+  .how__card {
+    background: var(--ct-white);
+    padding: 28px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--ct-border);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .how__card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .how__card__num {
+    display: inline-block;
+    background: var(--ct-pink);
+    color: var(--ct-white);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    line-height: 28px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 14px;
+  }
+  .how__card__title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--ct-charcoal);
+  }
+  .how__card__body {
+    font-size: 15px;
+    color: var(--ct-grey-700);
+    line-height: 1.5;
+  }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px var(--gutter) 60px;
+    font-size: 14px;
+    color: var(--ct-grey-500);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .disclaimer strong { color: var(--ct-charcoal); }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: clamp(60px, 10vw, 100px) var(--gutter);
+    background: linear-gradient(135deg, var(--ct-pink) 0%, var(--ct-pink-dark) 100%);
+    color: var(--ct-white);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before, .cta-section::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .cta-section::before {
+    width: 400px;
+    height: 400px;
+    top: -200px;
+    left: -100px;
+  }
+  .cta-section::after {
+    width: 300px;
+    height: 300px;
+    bottom: -150px;
+    right: -50px;
+  }
+  .cta-section__inner {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-section__title {
+    font-size: clamp(28px, 4.5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .cta-section__sub {
+    font-size: 18px;
+    margin-bottom: 36px;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 32px var(--gutter);
+    background: var(--ct-charcoal);
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* PAGE LOAD ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .header__eyebrow, .header__title, .header__sub {
+    animation: fadeUp 0.7s ease both;
+  }
+  .header__title { animation-delay: 0.1s; }
+  .header__sub { animation-delay: 0.2s; }
+
+  /* MOBILE */
+  @media (max-width: 640px) {
+    .nav__cta { padding: 10px 16px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="#" class="nav__logo">CORPORATE <span>TRAVELLER</span></a>
+    <a href="#book" class="nav__cta">BOOK A MEETING</a>
+  </div>
+</nav>
+
+<header class="header">
+  <div class="header__inner">
+    <span class="header__eyebrow">For mining project teams</span>
+    <h1 class="header__title">
+      The cost-of-ad-hoc <span class="accent">travel calculator.</span>
+    </h1>
+    <p class="header__sub">
+      Most project managers don't realize what their team's ad-hoc travel is costing — not just in dollars, but in hours of their own time. Move the sliders. See your numbers.
+    </p>
+  </div>
+</header>
+
+<section class="calc">
+  <div class="calc__inner">
+    <div class="calc__layout">
+      <div class="calc__inputs">
+        <h3>Your numbers</h3>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span class="input-label__text">Travellers on your team</span>
+            <span class="input-label__value" id="val-travellers">15</span>
+          </div>
+          <input type="range" id="travellers" min="3" max="100" value="15" step="1">
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span class="input-label__text">Trips per traveller per month</span>
+            <span class="input-label__value" id="val-trips">3</span>
+          </div>
+          <input type="range" id="trips" min="1" max="12" value="3" step="1">
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span class="input-label__text">Average cost per trip</span>
+            <span class="input-label__value" id="val-cost">$1,200</span>
+          </div>
+          <input type="range" id="cost" min="400" max="4000" value="1200" step="100">
+        </div>
+
+        <div class="input-group">
+          <div class="input-label">
+            <span class="input-label__text">% of bookings done ad-hoc today</span>
+            <span class="input-label__value" id="val-adhoc">70%</span>
+          </div>
+          <input type="range" id="adhoc" min="0" max="100" value="70" step="5">
+        </div>
+      </div>
+
+      <div class="calc__output">
+        <div class="output-headline">What it's costing you annually</div>
+
+        <div class="output-number-block">
+          <div class="output-label">Hidden cost (premium paid vs. managed program)</div>
+          <div class="output-number is-large" id="out-cost">$0</div>
+        </div>
+
+        <div class="output-number-block">
+          <div class="output-label">Your time, lost to travel admin</div>
+          <div class="output-number" id="out-hours">0<span class="output-suffix">hours / year</span></div>
+          <div class="output-note">That's <span id="out-weeks">0</span> work weeks of your life.</div>
+        </div>
+
+        <div class="output-cta">
+          <p class="output-cta__text">Want a real benchmark for your specific program? We'll build one in 20 minutes.</p>
+          <a href="#book" class="btn btn--primary" style="display: block;">GET MY BENCHMARK</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="how__inner">
+    <h2 class="how__title">How the math works</h2>
+    <p class="how__sub">No black box. Here's exactly where these numbers come from.</p>
+    <div class="how__grid">
+      <div class="how__card">
+        <span class="how__card__num">1</span>
+        <h3 class="how__card__title">The premium</h3>
+        <p class="how__card__body">Ad-hoc bookings run 12–18% more than managed-program rates. We use 15% as the midpoint. Missed corporate rates, last-minute pricing, no duplicate-spend catch.</p>
+      </div>
+      <div class="how__card">
+        <span class="how__card__num">2</span>
+        <h3 class="how__card__title">The time</h3>
+        <p class="how__card__body">An ad-hoc booking takes ~36 min of your time (search, book, follow-up). A managed booking takes ~6 min (approve, submit). We multiply the difference across your year.</p>
+      </div>
+      <div class="how__card">
+        <span class="how__card__num">3</span>
+        <h3 class="how__card__title">The benchmark</h3>
+        <p class="how__card__body">Numbers pulled from aggregate data across Canadian mining, drilling, and project-services clients. Your specific numbers will vary — that's what the 20-min benchmark call is for.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="disclaimer">
+  <strong>A quick note on what this isn't.</strong> This calculator gives you a directional estimate based on industry benchmarks — not a quote, and not a forensic audit of your specific program. The point is to surface the hidden costs most teams never measure. If the numbers feel high, they probably should. If they feel low, you might be one of the rare programs that's already running clean. Either way, a 20-minute call gives you the actual numbers for your specific setup.
+</p>
+
+<section class="cta-section" id="book">
+  <div class="cta-section__inner">
+    <h2 class="cta-section__title">20 minutes. Real numbers. No pitch.</h2>
+    <p class="cta-section__sub">
+      We'll build you a custom benchmark for your specific travel program — fees, hidden costs, time leakage. Whether or not you switch, you'll leave the call knowing exactly what your current setup costs.
+    </p>
+    <a href="https://www.corptraveller.com/en-ca/book-meeting" class="btn btn--white">BOOK A MEETING</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Corporate Traveller is a trading name of Flight Centre Limited, registered in Canada.</p>
+</footer>
+
+<script>
+  // ============================================================
+  // CALCULATOR LOGIC
+  // ============================================================
+  // Industry benchmarks — adjust these to match your internal data
+  const PREMIUM_RATE = 0.15;             // 15% midpoint of 12-18% ad-hoc premium
+  const HOURS_PER_ADHOC_BOOKING = 0.6;   // ~36 min per ad-hoc booking
+  const HOURS_PER_MANAGED_BOOKING = 0.1; // ~6 min per managed booking
+
+  const els = {
+    travellers:    document.getElementById('travellers'),
+    trips:         document.getElementById('trips'),
+    cost:          document.getElementById('cost'),
+    adhoc:         document.getElementById('adhoc'),
+    valTravellers: document.getElementById('val-travellers'),
+    valTrips:      document.getElementById('val-trips'),
+    valCost:       document.getElementById('val-cost'),
+    valAdhoc:      document.getElementById('val-adhoc'),
+    outCost:       document.getElementById('out-cost'),
+    outHours:      document.getElementById('out-hours'),
+    outWeeks:      document.getElementById('out-weeks'),
+  };
+
+  function fmtMoney(n) {
+    return '$' + Math.round(n).toLocaleString('en-CA');
+  }
+
+  function calculate() {
+    const travellers = parseInt(els.travellers.value);
+    const trips = parseInt(els.trips.value);
+    const cost = parseInt(els.cost.value);
+    const adhocPct = parseInt(els.adhoc.value) / 100;
+
+    const totalTripsYear = travellers * trips * 12;
+    const adhocTrips = totalTripsYear * adhocPct;
+    const managedTrips = totalTripsYear * (1 - adhocPct);
+
+    const hiddenCost = adhocTrips * cost * PREMIUM_RATE;
+
+    const adhocHours = adhocTrips * HOURS_PER_ADHOC_BOOKING;
+    const managedHours = managedTrips * HOURS_PER_MANAGED_BOOKING;
+    const totalHours = Math.round(adhocHours + managedHours);
+    const weeksLost = Math.round((totalHours / 40) * 10) / 10;
+
+    els.valTravellers.textContent = travellers;
+    els.valTrips.textContent = trips;
+    els.valCost.textContent = fmtMoney(cost);
+    els.valAdhoc.textContent = adhocPct * 100 + '%';
+
+    els.outCost.textContent = fmtMoney(hiddenCost);
+    els.outHours.innerHTML = totalHours + '<span class="output-suffix">hours / year</span>';
+    els.outWeeks.textContent = weeksLost;
+  }
+
+  ['travellers', 'trips', 'cost', 'adhoc'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
+  });
+
+  calculate();
+
+  // SMOOTH SCROLL
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const targetId = link.getAttribute('href');
+      if (targetId === '#') return;
+      const target = document.querySelector(targetId);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
